@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Panel – Ranjit Electronics</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚙️</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --navy: #0B1120; --navy-mid: #1E2D45; --navy-light: #2A3F5F;
+      --orange: #FF6B2B; --orange-dark: #E55A1C;
+      --white: #FAFAFA; --off-white: #F4F1EE; --gray-100: #F0EDE9;
+      --gray-200: #E2DDD8; --gray-300: #C8C2BB; --gray-500: #8A8480;
+      --green: #22C55E; --red: #EF4444; --yellow: #F59E0B;
+      --font-d: 'Syne', sans-serif; --font-b: 'Plus Jakarta Sans', sans-serif;
+      --r: 10px; --r-lg: 16px;
+      --shadow: 0 4px 16px rgba(0,0,0,0.1);
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: var(--font-b); background: var(--gray-100); color: var(--navy); min-height: 100vh; }
+    a { color: inherit; text-decoration: none; }
+    button { cursor: pointer; border: none; background: none; font-family: inherit; }
+
+    /* Layout */
+    .admin-layout { display: flex; min-height: 100vh; }
+    .sidebar {
+      width: 240px; background: var(--navy); flex-shrink: 0;
+      display: flex; flex-direction: column;
+      position: sticky; top: 0; height: 100vh; overflow-y: auto;
+    }
+    .sidebar-logo {
+      padding: 24px 20px; border-bottom: 1px solid rgba(255,255,255,0.08);
+      display: flex; align-items: center; gap: 10px;
+    }
+    .sidebar-logo-icon {
+      width: 36px; height: 36px; background: var(--orange); border-radius: 8px;
+      display: flex; align-items: center; justify-content: center; font-size: 1.2rem;
+    }
+    .sidebar-logo-text { font-family: var(--font-d); font-size: 0.9rem; font-weight: 700; color: var(--white); }
+    .sidebar-logo-sub { font-size: 0.68rem; color: var(--orange); }
+    .sidebar-nav { padding: 16px 12px; flex: 1; }
+    .nav-section-label { font-size: 0.65rem; color: rgba(255,255,255,0.3); text-transform: uppercase; letter-spacing: 0.1em; padding: 0 8px; margin: 16px 0 6px; }
+    .nav-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 12px; border-radius: var(--r); margin-bottom: 2px;
+      color: rgba(255,255,255,0.6); font-size: 0.85rem; font-weight: 500;
+      cursor: pointer; transition: 0.2s;
+    }
+    .nav-item:hover { background: rgba(255,255,255,0.06); color: var(--white); }
+    .nav-item.active { background: rgba(255,107,43,0.15); color: var(--orange); }
+    .nav-item .nav-icon { font-size: 1rem; width: 20px; text-align: center; }
+    .sidebar-footer { padding: 16px 20px; border-top: 1px solid rgba(255,255,255,0.08); }
+    .sidebar-footer a { font-size: 0.8rem; color: rgba(255,255,255,0.4); display: flex; align-items: center; gap: 8px; }
+    .sidebar-footer a:hover { color: var(--orange); }
+
+    /* Main */
+    .main { flex: 1; overflow-x: hidden; }
+    .topbar {
+      background: var(--white); border-bottom: 1px solid var(--gray-200);
+      padding: 0 32px; height: 60px;
+      display: flex; align-items: center; justify-content: space-between;
+      position: sticky; top: 0; z-index: 10;
+    }
+    .topbar-title { font-family: var(--font-d); font-size: 1.1rem; font-weight: 700; }
+    .topbar-actions { display: flex; align-items: center; gap: 12px; }
+    .btn-sm {
+      padding: 7px 16px; border-radius: var(--r); font-size: 0.82rem; font-weight: 600;
+      transition: 0.2s; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn-primary { background: var(--orange); color: #fff; }
+    .btn-primary:hover { background: var(--orange-dark); }
+    .btn-outline { border: 1.5px solid var(--gray-200); color: var(--navy); }
+    .btn-outline:hover { border-color: var(--orange); color: var(--orange); }
+    .btn-danger { background: var(--red); color: #fff; }
+    .btn-danger:hover { background: #dc2626; }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-green:hover { background: #16a34a; }
+
+    /* Content */
+    .content { padding: 32px; }
+    .page { display: none; }
+    .page.active { display: block; }
+
+    /* Cards */
+    .card {
+      background: var(--white); border: 1.5px solid var(--gray-200);
+      border-radius: var(--r-lg); padding: 24px; margin-bottom: 20px;
+    }
+    .card-title { font-family: var(--font-d); font-size: 1rem; font-weight: 700; margin-bottom: 4px; }
+    .card-sub { font-size: 0.82rem; color: var(--gray-500); margin-bottom: 20px; }
+
+    /* Stats row */
+    .stats-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; margin-bottom: 24px; }
+    .stat-card {
+      background: var(--white); border: 1.5px solid var(--gray-200);
+      border-radius: var(--r-lg); padding: 20px 24px;
+    }
+    .stat-card-label { font-size: 0.75rem; color: var(--gray-500); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 8px; }
+    .stat-card-value { font-family: var(--font-d); font-size: 1.8rem; font-weight: 800; color: var(--navy); }
+    .stat-card-sub { font-size: 0.75rem; color: var(--gray-500); margin-top: 4px; }
+    .stat-card.orange { border-color: var(--orange); }
+    .stat-card.orange .stat-card-value { color: var(--orange); }
+    .stat-card.green { border-color: var(--green); }
+    .stat-card.green .stat-card-value { color: #16a34a; }
+
+    /* Toggle switch */
+    .toggle-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 16px 0; border-bottom: 1px solid var(--gray-200);
+    }
+    .toggle-row:last-child { border-bottom: none; }
+    .toggle-info h4 { font-size: 0.9rem; font-weight: 600; margin-bottom: 3px; }
+    .toggle-info p { font-size: 0.8rem; color: var(--gray-500); }
+    .toggle {
+      position: relative; width: 48px; height: 26px; flex-shrink: 0;
+    }
+    .toggle input { opacity: 0; width: 0; height: 0; }
+    .toggle-slider {
+      position: absolute; inset: 0; background: var(--gray-300);
+      border-radius: 13px; cursor: pointer; transition: 0.3s;
+    }
+    .toggle-slider::before {
+      content: ''; position: absolute;
+      width: 20px; height: 20px; border-radius: 50%;
+      background: #fff; left: 3px; top: 3px; transition: 0.3s;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+    }
+    .toggle input:checked + .toggle-slider { background: var(--orange); }
+    .toggle input:checked + .toggle-slider::before { transform: translateX(22px); }
+
+    /* Sync section */
+    .sync-status-box {
+      background: var(--navy); border-radius: var(--r-lg); padding: 24px;
+      margin-bottom: 20px; color: var(--white);
+    }
+    .sync-status-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+    .sync-status-title { font-family: var(--font-d); font-size: 1rem; font-weight: 700; }
+    .sync-indicator {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 0.8rem; color: rgba(255,255,255,0.6);
+    }
+    .sync-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); animation: pulse 2s infinite; }
+    .sync-dot.error { background: var(--red); animation: none; }
+    .sync-dot.running { background: var(--yellow); animation: spin 1s linear infinite; }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .sync-meta-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .sync-meta-item { background: rgba(255,255,255,0.06); border-radius: var(--r); padding: 14px; }
+    .sync-meta-label { font-size: 0.68rem; color: rgba(255,255,255,0.4); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 4px; }
+    .sync-meta-value { font-family: var(--font-d); font-size: 1rem; font-weight: 700; }
+
+    /* Drive setup */
+    .drive-setup { background: var(--off-white); border: 1.5px dashed var(--gray-300); border-radius: var(--r-lg); padding: 32px; text-align: center; }
+    .drive-setup-icon { font-size: 3rem; margin-bottom: 16px; }
+    .drive-setup h3 { font-family: var(--font-d); font-size: 1.1rem; margin-bottom: 8px; }
+    .drive-setup p { font-size: 0.85rem; color: var(--gray-500); margin-bottom: 20px; max-width: 480px; margin-left: auto; margin-right: auto; }
+    .drive-steps { text-align: left; max-width: 480px; margin: 0 auto 24px; }
+    .drive-step { display: flex; gap: 12px; margin-bottom: 12px; font-size: 0.85rem; }
+    .drive-step-num { width: 24px; height: 24px; border-radius: 50%; background: var(--orange); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 700; flex-shrink: 0; }
+
+    /* Log table */
+    .log-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+    .log-table th { text-align: left; padding: 10px 14px; background: var(--gray-100); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--gray-500); border-bottom: 1px solid var(--gray-200); }
+    .log-table td { padding: 12px 14px; border-bottom: 1px solid var(--gray-200); }
+    .log-table tr:last-child td { border-bottom: none; }
+    .log-status { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 100px; font-size: 0.72rem; font-weight: 700; }
+    .log-status.success { background: rgba(34,197,94,0.12); color: #16a34a; }
+    .log-status.error { background: rgba(239,68,68,0.1); color: #dc2626; }
+    .log-status.running { background: rgba(245,158,11,0.12); color: #d97706; }
+
+    /* Form */
+    .form-group { margin-bottom: 16px; }
+    .form-label { display: block; font-size: 0.82rem; font-weight: 600; margin-bottom: 6px; }
+    .form-input {
+      width: 100%; padding: 10px 14px; border: 1.5px solid var(--gray-200);
+      border-radius: var(--r); font-size: 0.88rem; font-family: var(--font-b);
+      outline: none; transition: 0.2s; background: var(--white);
+    }
+    .form-input:focus { border-color: var(--orange); box-shadow: 0 0 0 3px rgba(255,107,43,0.1); }
+    .form-hint { font-size: 0.75rem; color: var(--gray-500); margin-top: 4px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+    /* Alert */
+    .alert { padding: 12px 16px; border-radius: var(--r); font-size: 0.85rem; margin-bottom: 16px; display: flex; align-items: flex-start; gap: 10px; }
+    .alert.info { background: rgba(255,107,43,0.08); border: 1px solid rgba(255,107,43,0.2); color: var(--orange-dark); }
+    .alert.success { background: rgba(34,197,94,0.08); border: 1px solid rgba(34,197,94,0.2); color: #16a34a; }
+    .alert.warning { background: rgba(245,158,11,0.08); border: 1px solid rgba(245,158,11,0.2); color: #d97706; }
+
+    /* Cron schedule */
+    .schedule-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 16px; }
+    .schedule-opt {
+      border: 1.5px solid var(--gray-200); border-radius: var(--r);
+      padding: 12px; text-align: center; cursor: pointer; transition: 0.2s;
+    }
+    .schedule-opt:hover { border-color: var(--orange); }
+    .schedule-opt.active { border-color: var(--orange); background: rgba(255,107,43,0.06); }
+    .schedule-opt-time { font-family: var(--font-d); font-size: 1rem; font-weight: 700; margin-bottom: 4px; }
+    .schedule-opt-label { font-size: 0.72rem; color: var(--gray-500); }
+
+    /* Toast */
+    #admin-toast {
+      position: fixed; bottom: 24px; right: 24px; z-index: 999;
+      background: var(--navy-mid); color: var(--white);
+      padding: 12px 20px; border-radius: var(--r); font-size: 0.85rem;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.2); border-left: 3px solid var(--orange);
+      display: none; max-width: 320px;
+    }
+
+    @media (max-width: 768px) {
+      .sidebar { display: none; }
+      .content { padding: 20px 16px; }
+      .stats-row { grid-template-columns: 1fr 1fr; }
+      .sync-meta-grid { grid-template-columns: 1fr; }
+      .form-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── Admin Login Screen ─────────────────────────────────────────────────── -->
+<div id="admin-login-screen" class="admin-login-screen">
+  <div class="admin-login-box">
+    <div class="admin-login-logo">
+      <div style="width:36px;height:36px;background:var(--orange);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;">⚡</div>
+      <div>
+        <div style="font-family:var(--font-d);font-size:0.95rem;font-weight:700;color:var(--white);">Ranjit Electronics</div>
+        <div style="font-size:0.7rem;color:var(--orange);">Admin Panel</div>
+      </div>
+    </div>
+    <div class="admin-login-title">Sign In</div>
+    <div class="admin-login-sub">Enter your admin credentials to continue</div>
+    <div class="admin-login-error" id="login-error">Incorrect ID or password. Please try again.</div>
+    <div class="admin-login-field">
+      <label>Admin ID</label>
+      <input type="text" id="login-id" placeholder="Enter admin ID" autocomplete="username" />
+    </div>
+    <div class="admin-login-field">
+      <label>Password</label>
+      <input type="password" id="login-pw" placeholder="Enter password" autocomplete="current-password" />
+    </div>
+    <button class="admin-login-btn" onclick="doLogin()">Sign In</button>
+  </div>
+</div>
+
+<div class="admin-layout" id="admin-app" style="display:none">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="sidebar-logo-icon">⚡</div>
+      <div>
+        <div class="sidebar-logo-text">Ranjit Electronics</div>
+        <div class="sidebar-logo-sub">Admin Panel</div>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Overview</div>
+      <div class="nav-item active" data-page="dashboard">
+        <span class="nav-icon">📊</span> Dashboard
+      </div>
+      <div class="nav-section-label">Vyapar Sync</div>
+      <div class="nav-item" data-page="sync">
+        <span class="nav-icon">🔄</span> Sync Status
+      </div>
+      <div class="nav-item" data-page="schedule">
+        <span class="nav-icon">⏰</span> Schedule
+      </div>
+      <div class="nav-item" data-page="drive">
+        <span class="nav-icon">☁️</span> Google Drive
+      </div>
+      <div class="nav-section-label">Site Control</div>
+      <div class="nav-item" data-page="settings">
+        <span class="nav-icon">⚙️</span> Site Settings
+      </div>
+      <div class="nav-item" data-page="whatsapp">
+        <span class="nav-icon">💬</span> WhatsApp
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      <a href="index.html">← Back to Website</a>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <div class="main">
+    <div class="topbar">
+      <div class="topbar-title" id="page-title">Dashboard</div>
+      <div class="topbar-actions">
+        <button class="btn-sm btn-outline" onclick="window.open('index.html','_blank')">🌐 View Site</button>
+        <button class="btn-sm btn-primary" id="sync-now-btn" onclick="triggerSync()">🔄 Sync Now</button>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <!-- ── DASHBOARD ── -->
+      <div class="page active" id="page-dashboard">
+        <div class="stats-row" id="stats-row">
+          <div class="stat-card orange">
+            <div class="stat-card-label">Total Products</div>
+            <div class="stat-card-value" id="stat-total">–</div>
+            <div class="stat-card-sub">Active items in catalogue</div>
+          </div>
+          <div class="stat-card green">
+            <div class="stat-card-label">In Stock</div>
+            <div class="stat-card-value" id="stat-instock">–</div>
+            <div class="stat-card-sub">Available to order</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-label">Categories</div>
+            <div class="stat-card-value" id="stat-cats">–</div>
+            <div class="stat-card-sub">Product categories</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-label">With Images</div>
+            <div class="stat-card-value" id="stat-imgs">–</div>
+            <div class="stat-card-sub">Products with photos</div>
+          </div>
+        </div>
+
+        <div class="sync-status-box">
+          <div class="sync-status-header">
+            <div class="sync-status-title">Vyapar Sync Status</div>
+            <div class="sync-indicator">
+              <div class="sync-dot" id="sync-dot"></div>
+              <span id="sync-status-label">Checking…</span>
+            </div>
+          </div>
+          <div class="sync-meta-grid">
+            <div class="sync-meta-item">
+              <div class="sync-meta-label">Last Synced</div>
+              <div class="sync-meta-value" id="last-sync-time">–</div>
+            </div>
+            <div class="sync-meta-item">
+              <div class="sync-meta-label">Source File</div>
+              <div class="sync-meta-value" id="last-sync-file" style="font-size:0.75rem;word-break:break-all">–</div>
+            </div>
+            <div class="sync-meta-item">
+              <div class="sync-meta-label">Next Sync</div>
+              <div class="sync-meta-value" id="next-sync-time">Daily at 2:00 AM</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Quick Actions</div>
+          <div class="card-sub">Common admin tasks</div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <button class="btn-sm btn-primary" onclick="triggerSync()">🔄 Sync Vyapar Now</button>
+            <button class="btn-sm btn-outline" onclick="showPage('settings')">⚙️ Site Settings</button>
+            <button class="btn-sm btn-outline" onclick="window.open('index.html','_blank')">🌐 View Website</button>
+            <button class="btn-sm btn-outline" onclick="showPage('sync')">📋 View Sync Logs</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── SYNC STATUS ── -->
+      <div class="page" id="page-sync">
+        <div class="card">
+          <div class="card-title">Sync History</div>
+          <div class="card-sub">Last 10 sync operations</div>
+          <div id="sync-log-container">
+            <table class="log-table">
+              <thead><tr><th>Time</th><th>Status</th><th>Source File</th><th>Products</th><th>Message</th></tr></thead>
+              <tbody id="sync-log-body"><tr><td colspan="5" style="text-align:center;padding:24px;color:var(--gray-500)">Loading…</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Manual Sync</div>
+          <div class="card-sub">Trigger an immediate sync from Google Drive</div>
+          <div class="alert info">
+            <span>ℹ️</span>
+            <span>The sync server must be running on port 8081. Start it with: <code>python3 sync/sync_server.py --serve</code></span>
+          </div>
+          <button class="btn-sm btn-primary" onclick="triggerSync()" id="manual-sync-btn">🔄 Run Sync Now</button>
+          <div id="sync-result" style="margin-top:12px;font-size:0.85rem;color:var(--gray-500)"></div>
+        </div>
+      </div>
+
+      <!-- ── SCHEDULE ── -->
+      <div class="page" id="page-schedule">
+        <div class="card">
+          <div class="card-title">Automatic Sync Schedule</div>
+          <div class="card-sub">Choose when the system automatically fetches the latest Vyapar backup from Google Drive</div>
+          <div class="schedule-grid" id="schedule-grid">
+            <div class="schedule-opt active" data-hour="2">
+              <div class="schedule-opt-time">2:00 AM</div>
+              <div class="schedule-opt-label">Recommended</div>
+            </div>
+            <div class="schedule-opt" data-hour="6">
+              <div class="schedule-opt-time">6:00 AM</div>
+              <div class="schedule-opt-label">Early morning</div>
+            </div>
+            <div class="schedule-opt" data-hour="9">
+              <div class="schedule-opt-time">9:00 AM</div>
+              <div class="schedule-opt-label">Shop opening</div>
+            </div>
+            <div class="schedule-opt" data-hour="22">
+              <div class="schedule-opt-time">10:00 PM</div>
+              <div class="schedule-opt-label">After closing</div>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Custom time (24h format)</label>
+            <input type="number" class="form-input" id="custom-hour" min="0" max="23" placeholder="e.g. 14 for 2 PM" style="max-width:200px" />
+          </div>
+          <button class="btn-sm btn-primary" onclick="saveSchedule()">Save Schedule</button>
+        </div>
+        <div class="card">
+          <div class="card-title">How Automatic Sync Works</div>
+          <div class="card-sub">The sync process runs automatically every day</div>
+          <div class="drive-steps">
+            <div class="drive-step"><div class="drive-step-num">1</div><div>At the scheduled time, the sync server wakes up and connects to your Google Drive folder</div></div>
+            <div class="drive-step"><div class="drive-step-num">2</div><div>It finds the latest <code>.vyb</code> backup file (sorted by date in filename)</div></div>
+            <div class="drive-step"><div class="drive-step-num">3</div><div>Downloads the file, extracts the SQLite database inside it</div></div>
+            <div class="drive-step"><div class="drive-step-num">4</div><div>Reads all active products, prices, stock levels, and images</div></div>
+            <div class="drive-step"><div class="drive-step-num">5</div><div>Writes the new <code>products.js</code> and <code>products.json</code> files</div></div>
+            <div class="drive-step"><div class="drive-step-num">6</div><div>Website automatically shows the updated catalogue on next page load</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── GOOGLE DRIVE ── -->
+      <div class="page" id="page-drive">
+        <div class="card">
+          <div class="card-title">Google Drive Configuration</div>
+          <div class="card-sub">Connect your Vyapar backup folder</div>
+
+          <div class="alert info" style="margin-bottom:20px">
+            <span>☁️</span>
+            <span>Vyapar automatically backs up to Google Drive. Make sure "Auto Backup" is enabled in Vyapar Settings → Backup → Google Drive.</span>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Google Drive Folder ID</label>
+            <input type="text" class="form-input" id="drive-folder-id" value="18COmhlzYkMZl5GSNvclgE1rEy2B-Bnaf" />
+            <div class="form-hint">From the URL: drive.google.com/drive/folders/<strong>THIS_PART</strong></div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Latest .vyb File ID</label>
+            <input type="text" class="form-input" id="drive-file-id" value="1Wc3D1w8uEtrl9dDWy50H72etCqpPN8sd" />
+            <div class="form-hint">From the share link: drive.google.com/file/d/<strong>THIS_PART</strong>/view — update this each time you export a new backup from Vyapar</div>
+          </div>
+          <button class="btn-sm btn-primary" onclick="saveDriveConfig()">Save Drive Config</button>
+        </div>
+
+        <div class="card">
+          <div class="card-title">How to Update the Product Catalogue</div>
+          <div class="card-sub">Follow these steps every time you want to sync new products from Vyapar</div>
+          <div class="drive-steps">
+            <div class="drive-step"><div class="drive-step-num">1</div><div><strong>Export from Vyapar:</strong> Open Vyapar on your phone or PC. Go to <strong>Settings &rarr; Backup &rarr; Backup Now</strong>. This creates a new <code>.vyb</code> file and uploads it to Google Drive automatically.</div></div>
+            <div class="drive-step"><div class="drive-step-num">2</div><div><strong>Find the new file:</strong> Open <a href="https://drive.google.com" target="_blank" style="color:var(--orange)">Google Drive</a> on your computer. Open the <strong>Vyapar</strong> folder. You will see the new backup file with today's date in the filename.</div></div>
+            <div class="drive-step"><div class="drive-step-num">3</div><div><strong>Copy the File ID:</strong> Right-click the latest <code>.vyb</code> file &rarr; click <strong>"Get link"</strong>. The link looks like: <code>drive.google.com/file/d/<strong>FILE_ID</strong>/view</code>. Copy the <strong>FILE_ID</strong> part.</div></div>
+            <div class="drive-step"><div class="drive-step-num">4</div><div><strong>Paste it above:</strong> Paste the File ID into the <strong>"Latest .vyb File ID"</strong> field above and click <strong>Save Drive Config</strong>.</div></div>
+            <div class="drive-step"><div class="drive-step-num">5</div><div><strong>Run the sync:</strong> Click the <strong>"Sync Now"</strong> button at the top of this page (or go to Dashboard &rarr; Sync Vyapar Now). The website will update within 30 seconds.</div></div>
+            <div class="drive-step"><div class="drive-step-num">6</div><div><strong>Verify:</strong> Go back to the website and check that the new products appear. The "Synced just now" badge in the topbar confirms success.</div></div>
+          </div>
+          <div class="alert info" style="margin-top:8px">
+            <span>💡</span>
+            <span>The Folder ID (<code>18COmhlzYkMZl5GSNvclgE1rEy2B-Bnaf</code>) never changes. You only need to update the File ID each time you do a new backup.</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Running the Sync Server</div>
+          <div class="card-sub">The sync server must run on your hosting server</div>
+          <div class="alert warning">
+            <span>⚠️</span>
+            <span>The sync server requires Python 3.8+ and the <code>schedule</code> package. Run it on your VPS or shared hosting with cron.</span>
+          </div>
+          <div style="background:var(--navy);border-radius:var(--r);padding:16px;font-family:monospace;font-size:0.82rem;color:#a8d8a8;margin-bottom:12px">
+            <div style="color:rgba(255,255,255,0.4);margin-bottom:8px"># Install dependencies</div>
+            pip3 install schedule<br><br>
+            <div style="color:rgba(255,255,255,0.4);margin-bottom:8px"># Run sync once (test)</div>
+            python3 sync/sync_server.py --sync-now<br><br>
+            <div style="color:rgba(255,255,255,0.4);margin-bottom:8px"># Run as background server (daily auto-sync)</div>
+            nohup python3 sync/sync_server.py --serve --port 8081 &amp;
+          </div>
+          <div style="background:var(--navy);border-radius:var(--r);padding:16px;font-family:monospace;font-size:0.82rem;color:#a8d8a8">
+            <div style="color:rgba(255,255,255,0.4);margin-bottom:8px"># Or add to crontab (runs at 2 AM daily)</div>
+            0 2 * * * python3 /path/to/ranjit-electronics/sync/sync_server.py --sync-now
+          </div>
+        </div>
+      </div>
+
+      <!-- ── SETTINGS ── -->
+      <div class="page" id="page-settings">
+        <div class="card">
+          <div class="card-title">Site Controls</div>
+          <div class="card-sub">Toggle site-wide features</div>
+          <div class="toggle-row">
+            <div class="toggle-info">
+              <h4>Site Enabled</h4>
+              <p>When disabled, visitors see a "We'll be back soon" maintenance page</p>
+            </div>
+            <label class="toggle">
+              <input type="checkbox" id="toggle-site" checked onchange="saveSetting('siteDisabled', !this.checked)" />
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-info">
+              <h4>Online Ordering Enabled</h4>
+              <p>When disabled, a banner shows asking customers to WhatsApp instead</p>
+            </div>
+            <label class="toggle">
+              <input type="checkbox" id="toggle-buying" checked onchange="saveSetting('buyingDisabled', !this.checked)" />
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-info">
+              <h4>Show Out-of-Stock Items</h4>
+              <p>When disabled, out-of-stock products are hidden from the catalogue</p>
+            </div>
+            <label class="toggle">
+              <input type="checkbox" id="toggle-outofstock" checked onchange="saveSetting('hideOutOfStock', !this.checked)" />
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-info">
+              <h4>Repair Section Visible</h4>
+              <p>When disabled, the Repair section and Repair button are hidden from the website</p>
+            </div>
+            <label class="toggle">
+              <input type="checkbox" id="toggle-repair" checked onchange="saveSetting('repairDisabled', !this.checked)" />
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Shop Information</div>
+          <div class="card-sub">Update your shop details shown on the website</div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Shop Name</label>
+              <input type="text" class="form-input" id="shop-name" value="Ranjit Electronics" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Phone Number</label>
+              <input type="text" class="form-input" id="shop-phone" value="+91 98000 00000" />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">WhatsApp Number (with country code)</label>
+              <input type="text" class="form-input" id="shop-wa" value="919800000000" />
+              <div class="form-hint">Used for WhatsApp order links. Format: 919800000000</div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Address</label>
+              <input type="text" class="form-input" id="shop-address" value="Durgapur, West Bengal 713201" />
+            </div>
+          </div>
+          <button class="btn-sm btn-primary" onclick="saveShopInfo()">Save Shop Info</button>
+        </div>
+      </div>
+
+      <!-- ── WHATSAPP ── -->
+      <div class="page" id="page-whatsapp">
+        <div class="card">
+          <div class="card-title">WhatsApp Integration</div>
+          <div class="card-sub">Configure WhatsApp order and enquiry messages</div>
+          <div class="form-group">
+            <label class="form-label">WhatsApp Business Number</label>
+            <input type="text" class="form-input" id="wa-number" value="919800000000" />
+            <div class="form-hint">Include country code, no + or spaces. Example: 919800000000</div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Order Message Template</label>
+            <textarea class="form-input" id="wa-order-template" rows="4" style="resize:vertical">Hi Ranjit Electronics, I'd like to order the following items:
+
+{items}
+
+Total: ₹{total}
+
+Please confirm availability and delivery details.</textarea>
+            <div class="form-hint">Use {items} for the cart items list and {total} for the order total</div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Enquiry Message Template</label>
+            <textarea class="form-input" id="wa-enquiry-template" rows="3" style="resize:vertical">Hi, I want to enquire about: {product_name} (Code: {product_code})</textarea>
+          </div>
+          <button class="btn-sm btn-primary" onclick="saveWAConfig()">Save WhatsApp Config</button>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Test WhatsApp Link</div>
+          <div class="card-sub">Send a test message to verify your number is correct</div>
+          <div style="display:flex;gap:10px;align-items:center">
+            <input type="text" class="form-input" id="wa-test-msg" value="Test message from Ranjit Electronics admin panel" style="flex:1" />
+            <button class="btn-sm btn-green" onclick="testWA()">Send Test</button>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /content -->
+  </div><!-- /main -->
+</div><!-- /layout -->
+</div><!-- /admin-app -->
+
+<div id="admin-toast"></div>
+
+<script>
+// ── Login ───────────────────────────────────────────────────────────────────
+const ADMIN_ID = 'Admin';
+const ADMIN_PW = '09092001@Mimo';
+
+function doLogin() {
+  const id = document.getElementById('login-id').value.trim();
+  const pw = document.getElementById('login-pw').value;
+  const err = document.getElementById('login-error');
+  if (id === ADMIN_ID && pw === ADMIN_PW) {
+    sessionStorage.setItem('re_admin_auth', '1');
+    document.getElementById('admin-login-screen').style.display = 'none';
+    document.getElementById('admin-app').style.display = 'flex';
+    err.style.display = 'none';
+    initAdmin();
+  } else {
+    err.style.display = 'block';
+    document.getElementById('login-pw').value = '';
+    document.getElementById('login-pw').focus();
+  }
+}
+
+// Allow Enter key on login fields
+['login-id','login-pw'].forEach(id => {
+  document.getElementById(id)?.addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+});
+
+// Check if already authenticated this session
+if (sessionStorage.getItem('re_admin_auth') === '1') {
+  document.getElementById('admin-login-screen').style.display = 'none';
+  document.getElementById('admin-app').style.display = 'flex';
+}
+
+function initAdmin() {
+  loadStats();
+  loadSyncLogs();
+  loadSettings();
+  loadDriveConfig();
+  loadWAConfig();
+}
+
+// Auto-init if already logged in on page load
+window.addEventListener('DOMContentLoaded', () => {
+  if (sessionStorage.getItem('re_admin_auth') === '1') {
+    initAdmin();
+  }
+});
+
+// ── Navigation ──────────────────────────────────────────────────────────────
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + id)?.classList.add('active');
+  document.querySelector(`[data-page="${id}"]`)?.classList.add('active');
+  document.getElementById('page-title').textContent = {
+    dashboard: 'Dashboard', sync: 'Sync Status', schedule: 'Sync Schedule',
+    drive: 'Google Drive', settings: 'Site Settings', whatsapp: 'WhatsApp'
+  }[id] || id;
+}
+document.querySelectorAll('.nav-item').forEach(item => {
+  item.addEventListener('click', () => showPage(item.dataset.page));
+});
+
+// ── Load stats from products.js ─────────────────────────────────────────────
+function loadStats() {
+  if (typeof PRODUCTS !== 'undefined') {
+    document.getElementById('stat-total').textContent = PRODUCTS.length.toLocaleString('en-IN');
+    document.getElementById('stat-instock').textContent = PRODUCTS.filter(p => p.in_stock || p.stock > 0).length.toLocaleString('en-IN');
+    document.getElementById('stat-imgs').textContent = PRODUCTS.filter(p => p.image).length.toLocaleString('en-IN');
+  }
+  if (typeof CATEGORIES !== 'undefined') {
+    document.getElementById('stat-cats').textContent = (CATEGORIES.length - 1);
+  }
+  if (typeof SYNC_META !== 'undefined') {
+    const m = SYNC_META;
+    const d = new Date(m.synced_at);
+    document.getElementById('last-sync-time').textContent = d.toLocaleString('en-IN');
+    document.getElementById('last-sync-file').textContent = m.source_file || '–';
+    document.getElementById('sync-status-label').textContent = 'Last sync successful';
+    document.getElementById('sync-dot').className = 'sync-dot';
+  } else {
+    document.getElementById('sync-status-label').textContent = 'No sync data';
+    document.getElementById('sync-dot').className = 'sync-dot error';
+  }
+}
+
+// ── Sync trigger ────────────────────────────────────────────────────────────
+async function triggerSync() {
+  const btn = document.getElementById('sync-now-btn');
+  const result = document.getElementById('sync-result');
+  if (btn) { btn.textContent = '⏳ Syncing…'; btn.disabled = true; }
+  document.getElementById('sync-dot').className = 'sync-dot running';
+  document.getElementById('sync-status-label').textContent = 'Sync running…';
+  if (result) result.textContent = 'Connecting to sync server…';
+
+  try {
+    const resp = await fetch('http://localhost:8081/api/sync', { signal: AbortSignal.timeout(10000) });
+    const data = await resp.json();
+    showToast('Sync started! Products will update in ~30 seconds.', 'success');
+    if (result) result.textContent = '✓ ' + data.message;
+    setTimeout(loadSyncLogs, 5000);
+  } catch (e) {
+    showToast('Sync server not running. Start it with: python3 sync/sync_server.py --serve', 'error');
+    if (result) result.textContent = '✗ Sync server not reachable. See Google Drive tab for setup instructions.';
+    document.getElementById('sync-dot').className = 'sync-dot error';
+    document.getElementById('sync-status-label').textContent = 'Server offline';
+  }
+  if (btn) { btn.textContent = '🔄 Sync Now'; btn.disabled = false; }
+}
+
+// ── Load sync logs ──────────────────────────────────────────────────────────
+async function loadSyncLogs() {
+  const tbody = document.getElementById('sync-log-body');
+  if (!tbody) return;
+  try {
+    const resp = await fetch('http://localhost:8081/api/logs', { signal: AbortSignal.timeout(5000) });
+    const logs = await resp.json();
+    if (!logs.length) { tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:24px;color:var(--gray-500)">No sync history yet</td></tr>'; return; }
+    tbody.innerHTML = logs.slice(0, 10).map(l => `
+      <tr>
+        <td>${new Date(l.time).toLocaleString('en-IN')}</td>
+        <td><span class="log-status ${l.status}">${l.status}</span></td>
+        <td style="font-size:0.75rem;max-width:200px;overflow:hidden;text-overflow:ellipsis">${l.source_file || '–'}</td>
+        <td>${l.products_count || '–'}</td>
+        <td style="color:var(--gray-500)">${l.message || ''}</td>
+      </tr>`).join('');
+  } catch (e) {
+    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:24px;color:var(--gray-500)">Sync server offline</td></tr>';
+  }
+}
+
+// ── Settings ────────────────────────────────────────────────────────────────
+function loadSettings() {
+  const s = JSON.parse(localStorage.getItem('re_admin_settings') || '{}');
+  const t = document.getElementById('toggle-site');
+  const b = document.getElementById('toggle-buying');
+  const o = document.getElementById('toggle-outofstock');
+  const r = document.getElementById('toggle-repair');
+  if (t) t.checked = !s.siteDisabled;
+  if (b) b.checked = !s.buyingDisabled;
+  if (o) o.checked = !s.hideOutOfStock;
+  if (r) r.checked = !s.repairDisabled;
+}
+
+function saveSetting(key, value) {
+  const s = JSON.parse(localStorage.getItem('re_admin_settings') || '{}');
+  s[key] = value;
+  localStorage.setItem('re_admin_settings', JSON.stringify(s));
+  showToast('Setting saved', 'success');
+}
+
+function saveShopInfo() {
+  const info = {
+    name: document.getElementById('shop-name').value,
+    phone: document.getElementById('shop-phone').value,
+    whatsapp: document.getElementById('shop-wa').value,
+    address: document.getElementById('shop-address').value,
+  };
+  localStorage.setItem('re_shop_info', JSON.stringify(info));
+  showToast('Shop info saved', 'success');
+}
+
+// ── Drive config ─────────────────────────────────────────────────────────────
+function saveDriveConfig() {
+  const cfg = {
+    folderId: document.getElementById('drive-folder-id').value,
+    fileId: document.getElementById('drive-file-id').value,
+  };
+  localStorage.setItem('re_drive_config', JSON.stringify(cfg));
+  showToast('Drive config saved. Update sync/config.json on your server too.', 'success');
+}
+
+// ── Schedule ─────────────────────────────────────────────────────────────────
+document.querySelectorAll('.schedule-opt').forEach(opt => {
+  opt.addEventListener('click', () => {
+    document.querySelectorAll('.schedule-opt').forEach(o => o.classList.remove('active'));
+    opt.classList.add('active');
+    document.getElementById('custom-hour').value = opt.dataset.hour;
+  });
+});
+function saveSchedule() {
+  const h = parseInt(document.getElementById('custom-hour').value) || 2;
+  localStorage.setItem('re_sync_hour', h);
+  showToast(`Schedule saved: daily sync at ${h.toString().padStart(2,'0')}:00. Update sync/config.json on your server.`, 'success');
+}
+
+// ── WhatsApp ─────────────────────────────────────────────────────────────────
+function saveWAConfig() {
+  const cfg = {
+    number: document.getElementById('wa-number').value,
+    orderTemplate: document.getElementById('wa-order-template').value,
+    enquiryTemplate: document.getElementById('wa-enquiry-template').value,
+  };
+  localStorage.setItem('re_wa_config', JSON.stringify(cfg));
+  showToast('WhatsApp config saved', 'success');
+}
+function testWA() {
+  const num = document.getElementById('wa-number').value || '919800000000';
+  const msg = document.getElementById('wa-test-msg').value;
+  window.open(`https://wa.me/${num}?text=${encodeURIComponent(msg)}`, '_blank');
+}
+
+// ── Toast ────────────────────────────────────────────────────────────────────
+function showToast(msg, type) {
+  const t = document.getElementById('admin-toast');
+  t.textContent = msg;
+  t.style.borderLeftColor = type === 'success' ? 'var(--green)' : type === 'error' ? 'var(--red)' : 'var(--orange)';
+  t.style.display = 'block';
+  setTimeout(() => { t.style.display = 'none'; }, 3500);
+}
+
+// ── Load Drive config ────────────────────────────────────────────────────────
+function loadDriveConfig() {
+  const cfg = JSON.parse(localStorage.getItem('re_drive_config') || '{}');
+  const fi = document.getElementById('drive-folder-id');
+  const fid = document.getElementById('drive-file-id');
+  if (fi && cfg.folderId) fi.value = cfg.folderId;
+  if (fid && cfg.fileId) fid.value = cfg.fileId;
+}
+
+// ── Load WA config ───────────────────────────────────────────────────────────
+function loadWAConfig() {
+  const cfg = JSON.parse(localStorage.getItem('re_wa_config') || '{}');
+  const num = document.getElementById('wa-number');
+  const ot = document.getElementById('wa-order-template');
+  const et = document.getElementById('wa-enquiry-template');
+  if (num && cfg.number) num.value = cfg.number;
+  if (ot && cfg.orderTemplate) ot.value = cfg.orderTemplate;
+  if (et && cfg.enquiryTemplate) et.value = cfg.enquiryTemplate;
+}
+
+// ── Init (only when already authenticated) ───────────────────────────────────
+if (sessionStorage.getItem('re_admin_auth') === '1') {
+  loadStats();
+  loadSettings();
+  loadSyncLogs();
+  loadDriveConfig();
+  loadWAConfig();
+}
+</script>
+
+<script src="products.js"></script>
+</body>
+</html>

@@ -1,0 +1,110 @@
+Categories loaded: 17
+  2: DIP, SOP, ZIP, 220F6
+  3: EHT
+  4: Diode, Rectifier
+  5: CRT Base
+  6: Remote
+  7: TO220, TO126
+  8: TO247, TO264
+  9: Deflection Yoke Coil
+  10: Backlight
+  11: TO92, TO18, D, D2, SOT23, SOT223
+  12: Polarizer
+  13: DIY Project
+  15: Led Lights
+  16: Sensors Transducers
+  17: Audio
+  18: T03
+  19: Atomberg BLDC Fan
+
+Items with category: 2981
+Images saved: 1553, unique items with image: 1462
+
+Total rows in kb_items: 3313
+Active products extracted: 3282
+
+=== Products per category ===
+  DIP, SOP, ZIP, 220F6: 1465
+  TO220, TO126: 423
+  General: 331
+  TO92, TO18, D, D2, SOT23, SOT223: 307
+  TO247, TO264: 231
+  Diode, Rectifier: 130
+  Remote: 112
+  Backlight: 78
+  EHT: 62
+  Led Lights: 34
+  DIY Project: 33
+  Audio: 26
+  Sensors Transducers: 12
+  CRT Base: 11
+  Deflection Yoke Coil: 9
+  Polarizer: 9
+  T03: 5
+  Atomberg BLDC Fan: 4
+
+Products with price > 0: 3274
+Products with price = 0: 8
+Price range: Rs.1 - Rs.3830
+
+=== Sample products (first 5 per category) ===
+  [1] 93C46 | Rs.40.0 | DIP, SOP, ZIP, 220F6 | loc:Ic Box 9 | img:True
+  [2] 93C56 smd | Rs.32.0 | DIP, SOP, ZIP, 220F6 | loc:Ic Box 9 | img:True
+  [3] 93C56EN | Rs.40.0 | DIP, SOP, ZIP, 220F6 | loc:Ic Box 9 | img:False
+  [5] MP910 smd | Rs.110.0 | General | loc:Ic Box 9 | img:False
+  [11] TDA9115 | Rs.60.0 | General | loc:Ic Box 9 | img:False
+  [12] TDA9109 | Rs.60.0 | General | loc:Ic Box 9 | img:False
+  [373] 2SB60 | Rs.10.0 | Diode, Rectifier | loc:Diode Box 0-50 | img:True
+  [374] RU20 | Rs.8.0 | Diode, Rectifier | loc:Diode Box 0-50 | img:False
+  [376] MUR260 | Rs.4.0 | Diode, Rectifier | loc:Diode Box 0-50 | img:False
+  [379] USB to TTL CP2102 | Rs.155.0 | DIY Project | loc: | img:True
+  [385] Atomberg BLDC Remote | Rs.250.0 | Atomberg BLDC Fan | loc: | img:True
+  [389] Micro USB to TTL CP2102 | Rs.175.0 | DIY Project | loc: | img:True
+  [458] RGB Rope 20m | Rs.400.0 | Led Lights | loc: | img:True
+  [677] BC857 smd | Rs.3.0 | TO92, TO18, D, D2, SOT23, SOT223 | loc:Small Transistor (501-2000) | img:False
+  [885] Akai Smart (Prime, Net, Music, Apps) | Rs.180.0 | Remote | loc: | img:True
+  [889] 6L3V22.5" 1+5 convex CNL239 | Rs.95.0 | Backlight | loc: | img:True
+  [894] DHT11 | Rs.60.0 | Sensors Transducers | loc: | img:True
+  [969] Redmi FireTv Voice | Rs.350.0 | Remote | loc: | img:True
+  [982] 5L6V22.25" 3+2 convex MI/TCL | Rs.90.0 | Backlight | loc: | img:True
+  [1080] Renesa Prime Crest Misty Teal | Rs.3620.0 | Atomberg BLDC Fan | loc: | img:True
+  [1107] 4Channel Remote Tx Rx | Rs.115.0 | DIY Project | loc:Ic Box 8400-8873(6series) | img:True
+  [1211] BAV23 smd | Rs.3.0 | TO92, TO18, D, D2, SOT23, SOT223 | loc:Small Transistor (0-500) | img:False
+  [1298] 8" 40W Hi-Q Speaker | Rs.650.0 | Audio | loc:Diode Box | img:True
+  [1300] 6006E YY/RU | Rs.280.0 | EHT | loc: | img:True
+  [1304] BSC25-01N4095KC | Rs.190.0 | EHT | loc:4095K/C Box | img:True
+  [1305] 6174V-6006M YY/RU | Rs.280.0 | EHT | loc:6006N/M | img:True
+  [1307] 8" 150W Woofer | Rs.1480.0 | Audio | loc: | img:True
+  [1308] 8" 100W Woofer | Rs.930.0 | Audio | loc: | img:True
+  [1356] LM385 | Rs.20.0 | TO92, TO18, D, D2, SOT23, SOT223 | loc:Ic Box 3-3600 | img:False
+  [1433] Onida CRT Universal | Rs.100.0 | Remote | loc:Philips/Onida/IGO | img:True
+  [1671] 20PR5 | Rs.66.0 | TO247, TO264 | loc:BU 0-1500 | img:True
+  [1743] Right Focus | Rs.30.0 | CRT Base | loc: | img:True
+  [1744] Left Focus | Rs.30.0 | CRT Base | loc: | img:True
+  [1745] Double Focus | Rs.30.0 | CRT Base | loc: | img:True
+  [2029] 80NF10 OG | Rs.55.0 | TO220, TO126 | loc:5296 (0-250) | img:True
+  [2052] LM317 | Rs.18.0 | TO220, TO126 | loc:Ic Box 3-3600 | img:True
+  [2059] AC03E | Rs.52.0 | TO220, TO126 | loc:5296 (0-250) | img:False
+  [2073] ACS712 5A Current Sensor | Rs.90.0 | Sensors Transducers | loc: | img:True
+  [2131] 120Led White Strip 5m | Rs.80.0 | Led Lights | loc: | img:False
+  [2291] K2837 | Rs.70.0 | TO247, TO264 | loc:BU 1501-3200 | img:True
+  [2565] NJW0281G OG | Rs.125.0 | TO247, TO264 | loc:BU 0-1500 | img:True
+  [2599] 240Led Red Strip 5m | Rs.130.0 | Led Lights | loc: | img:False
+  [2805] 4L3V17" 4KLens | Rs.95.0 | Backlight | loc: | img:True
+  [2975] 43F Hall Sensor | Rs.25.0 | Sensors Transducers | loc:Small Transistor (0-500) | img:False
+  [3347] 2192A | Rs.930.0 | Deflection Yoke Coil | loc: | img:True
+  [3348] 1228 | Rs.650.0 | Deflection Yoke Coil | loc: | img:False
+  [3358] Ultraslim Yoke | Rs.650.0 | Deflection Yoke Coil | loc: | img:True
+  [3395] 24 Front | Rs.220.0 | Polarizer | loc: | img:True
+  [3396] 24 Back | Rs.210.0 | Polarizer | loc: | img:True
+  [3397] 26 Front | Rs.230.0 | Polarizer | loc: | img:True
+  [3638] 2N3055 | Rs.20.0 | T03 | loc: | img:False
+  [3639] 2N3055 BEL Ori | Rs.55.0 | T03 | loc: | img:True
+  [3640] 2N3773 | Rs.55.0 | T03 | loc: | img:False
+  [3686] Ikano Stylique Gloss Black | Rs.2990.0 | Atomberg BLDC Fan | loc: | img:True
+
+JSON saved: /workspace/ranjit-electronics/products_raw.json
+Total products: 3282
+Total categories: 17
+Total images: 1462
+Done.
